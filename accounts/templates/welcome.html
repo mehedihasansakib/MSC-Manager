@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - CMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #0d6efd 0%, #6610f2 50%, #6f42c1 100%);
+            color: #f8f9fa;
+            font-family: "Inter", system-ui, sans-serif;
+        }
+        .hero {
+            flex: 1;
+            padding: 5rem 0;
+        }
+        .hero-card {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+        }
+        .hero .btn-primary {
+            box-shadow: 0 16px 32px rgba(13, 110, 253, 0.24);
+        }
+        .footer-section {
+            background: #05132b;
+            color: #c8d6ff;
+        }
+        .footer-section a {
+            color: #dbe5ff;
+        }
+        .footer-section a:hover {
+            color: #ffffff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-white" href="#">
+                <i class="fas fa-cube me-2"></i>CMS Manager
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#welcomeNavbar" aria-controls="welcomeNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="welcomeNavbar">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'home' %}">
+                                <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i>{{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'register' %}">Get Started</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'register' %}">Register</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm ms-lg-3" href="{% url 'login' %}">Login</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <main class="hero">
+        <div class="container">
+            <div class="row align-items-center gy-5">
+                <div class="col-lg-6">
+                    <span class="badge bg-white text-primary mb-4">Welcome to CMS Manager</span>
+                    {% if user.is_authenticated %}
+                        <h1 class="display-5 fw-bold">Welcome back, {{ user.username }}!</h1>
+                        <p class="lead text-light opacity-85 mt-4">You're all set. Access your dashboard to manage products, orders, and customers with ease.</p>
+                        <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                            <a href="{% url 'home' %}" class="btn btn-lg btn-light text-primary px-4">Go to Dashboard</a>
+                        </div>
+                    {% else %}
+                        <h1 class="display-5 fw-bold">Build stronger workflows for sales, products, and customers.</h1>
+                        <p class="lead text-light opacity-85 mt-4">A modern business control center that helps you manage orders, track inventory, and maintain customer records with ease.</p>
+                        <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                            <a href="{% url 'register' %}" class="btn btn-lg btn-light text-primary px-4">Register</a>
+                            <a href="{% url 'login' %}" class="btn btn-lg btn-outline-light px-4">Login</a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-lg-6">
+                    <div class="card hero-card shadow-lg p-4">
+                        <div class="card-body">
+                            <h4 class="fw-bold mb-4 text-white">Trusted features for growing teams</h4>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="bg-white text-primary rounded-circle p-3"><i class="fas fa-box fa-lg"></i></div>
+                                        <div>
+                                            <h6 class="mb-1 text-white">Inventory control</h6>
+                                            <p class="mb-0 text-light opacity-75">Streamline product management and pricing from one dashboard.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="bg-white text-primary rounded-circle p-3"><i class="fas fa-shopping-cart fa-lg"></i></div>
+                                        <div>
+                                            <h6 class="mb-1 text-white">Order tracking</h6>
+                                            <p class="mb-0 text-light opacity-75">Monitor order status and keep everything moving smoothly.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="bg-white text-primary rounded-circle p-3"><i class="fas fa-users fa-lg"></i></div>
+                                        <div>
+                                            <h6 class="mb-1 text-white">Customer insight</h6>
+                                            <p class="mb-0 text-light opacity-75">Organize customer information for better service and follow-up.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="bg-white text-primary rounded-circle p-3"><i class="fas fa-shield-alt fa-lg"></i></div>
+                                        <div>
+                                            <h6 class="mb-1 text-white">Secure login</h6>
+                                            <p class="mb-0 text-light opacity-75">Sign in safely and manage access easily.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-section pt-5 pb-5">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-4">
+                    <h5 class="text-white mb-3">About CMS Manager</h5>
+                    <p class="text-light opacity-75">A modern dashboard that helps small businesses manage products, orders, and customer interactions with confidence.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-white mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'register' %}"><i class="fas fa-user-plus me-2"></i>Register</a></li>
+                        <li class="mb-2"><a href="{% url 'login' %}"><i class="fas fa-sign-in-alt me-2"></i>Login</a></li>
+                        <li class="mb-2"><a href="{% url 'about' %}"><i class="fas fa-info-circle me-2"></i>About</a></li>
+                        <li class="mb-2"><a href="{% url 'customer' %}"><i class="fas fa-users me-2"></i>Customers</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-white mb-3">Contact</h5>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>123 Business St, Suite 100</p>
+                    <p class="mb-2"><i class="fas fa-phone me-2"></i>+1 (555) 123-4567</p>
+                    <p class="mb-0"><i class="fas fa-envelope me-2"></i>info@cmsmanager.com</p>
+                </div>
+            </div>
+            <hr class="border-white opacity-10 my-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between text-light opacity-75 small">
+                <span>&copy; 2026 CMS Manager. All rights reserved.</span>
+                <span>Built for efficient business operations.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

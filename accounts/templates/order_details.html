@@ -1,0 +1,138 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block title %}<title>Order Details - CMS</title>{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-2">
+                <i class="fas fa-receipt"></i> Order Details
+            </h1>
+            <p class="text-muted">Review order information, customer details, and update status as needed.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'orders' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Order ID</h6>
+                            <p class="mb-2"><strong>#{{ order.id }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Order Date</h6>
+                            <p class="mb-2">{{ order.order_date|date:"F d, Y - h:i A" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Customer</h6>
+                            {% if order.customer_name %}
+                                <p class="mb-1">{{ order.customer_name.name }}</p>
+                                <p class="text-muted mb-0">{{ order.customer_name.email }}</p>
+                            {% else %}
+                                <p class="text-muted">No customer assigned</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Status</h6>
+                            {% if order.status == "Completed" %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>{{ order.status }}</span>
+                            {% elif order.status == "Pending" %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-hourglass-half me-1"></i>{{ order.status }}</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>{{ order.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Product</h6>
+                            {% if order.product %}
+                                <p class="mb-1">{{ order.product.name }}</p>
+                                <p class="text-muted mb-0">Category: {{ order.product.category }}</p>
+                            {% else %}
+                                <p class="text-muted">No product assigned</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Quantity</h6>
+                            <p class="mb-2"><strong>{{ order.quantity }}</strong></p>
+                            <h6>Total Price</h6>
+                            {% if order.product %}
+                                <p class="mb-0"><strong>${{ order.product.price|floatformat:2 }}</strong></p>
+                            {% else %}
+                                <p class="text-muted mb-0">-</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'update_order' order.id %}" class="btn btn-info">
+                            <i class="fas fa-edit me-2"></i> Edit Order
+                        </a>
+                        <a href="{% url 'delete_order' order.id %}" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i> Delete Order
+                        </a>
+                        <a href="{% url 'orders' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-2"></i> View All Orders
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3"><strong>Customer Name:</strong><br>
+                        {% if order.customer_name %}{{ order.customer_name.name }}{% else %}<span class="text-muted">-</span>{% endif %}
+                    </p>
+                    <p class="mb-3"><strong>Product:</strong><br>
+                        {% if order.product %}{{ order.product.name }}{% else %}<span class="text-muted">-</span>{% endif %}
+                    </p>
+                    <p class="mb-3"><strong>Quantity:</strong> {{ order.quantity }}</p>
+                    <p class="mb-3"><strong>Status:</strong> {{ order.status }}</p>
+                    <p class="mb-0"><strong>Created:</strong><br>{{ order.order_date|date:"M d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+    .card:hover {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.45rem 0.7rem;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,245 @@
+
+{% extends 'main.html' %}
+
+{% load static %}
+
+{% block title %}<title>Customers - CMS</title>{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="mb-2">
+                <i class="fas fa-users"></i> Customers Management
+            </h1>
+            <p class="text-muted">Total Customers: <strong>{{ total_customers }}</strong></p>
+        </div>
+    </div>
+
+    <!-- Customers List -->
+    <div class="row">
+        {% if customers %}
+            {% for customer in customers %}
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <!-- Customer Header -->
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user-circle"></i>
+                                    <a href="{% url 'customer_details' customer.id %}" class="text-white text-decoration-none">
+                                        {{ customer.name }}
+                                    </a>
+                                </h5>
+                                <span class="badge bg-light text-primary">ID: {{ customer.id }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Customer Info -->
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <!-- Contact Information -->
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <strong class="text-muted">Email:</strong>
+                                        <p class="mb-0">
+                                            <i class="fas fa-envelope"></i> 
+                                            <a href="mailto:{{ customer.email }}">{{ customer.email }}</a>
+                                        </p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong class="text-muted">Phone:</strong>
+                                        <p class="mb-0">
+                                            <i class="fas fa-phone"></i> 
+                                            <a href="tel:{{ customer.phone }}">{{ customer.phone }}</a>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Statistics -->
+                                <div class="col-md-6">
+                                    <div class="text-center">
+                                        <div class="mb-3">
+                                            <strong class="text-muted">Total Orders</strong>
+                                            <h4 class="mb-0 text-success">{{ customer.order_set.count }}</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Add Order Section -->
+                            <div class="mt-3 pt-3 border-top">
+                                <div class="d-grid">
+                                    <a href="{% url 'create_order' customer.id %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-plus-circle me-2"></i>Add New Order
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Joined Date -->
+                            <hr>
+                            <div class="mb-0">
+                                <strong class="text-muted">Joined:</strong>
+                                <p class="mb-0">
+                                    <i class="fas fa-calendar-alt"></i> 
+                                    {{ customer.created_at|date:"F d, Y - h:i A" }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Orders Section -->
+                        {% if customer.order_set.all %}
+                            <div class="card-footer bg-light">
+                                <strong class="text-muted">Recent Orders:</strong>
+                                <div class="mt-2">
+                                    {% for order in customer.order_set.all|slice:":3" %}
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <small>
+                                                <strong>#{{ order.id }}</strong> - {{ order.product.name }}
+                                            </small>
+                                            <span class="badge 
+                                                {% if order.status == 'Pending' %}
+                                                    bg-warning
+                                                {% elif order.status == 'Completed' %}
+                                                    bg-success
+                                                {% elif order.status == 'Cancelled' %}
+                                                    bg-danger
+                                                {% endif %}
+                                            ">
+                                                {{ order.status }}
+                                            </span>
+                                        </div>
+                                    {% endfor %}
+                                    {% if customer.order_set.all.count > 3 %}
+                                        <small class="text-muted">
+                                            +{{ customer.order_set.all.count|add:"-3" }} more orders
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="card-footer bg-light text-muted text-center">
+                                <small><i class="fas fa-info-circle"></i> No orders yet</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="col-md-12">
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h5>No customers found</h5>
+                    <p class="mb-0">There are currently no customers in the system.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- All Customers Table View -->
+    {% if customers %}
+        <div class="row mt-5">
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-table"></i> All Customers List
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Total Orders</th>
+                                        <th>Joined Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for customer in customers %}
+                                        <tr>
+                                            <td>
+                                                <strong>#{{ customer.id }}</strong>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'customer_details' customer.id %}" class="text-decoration-none">
+                                                    <i class="fas fa-user"></i> {{ customer.name }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="mailto:{{ customer.email }}">
+                                                    {{ customer.email }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="tel:{{ customer.phone }}">
+                                                    {{ customer.phone }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">
+                                                    {{ customer.order_set.count }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <small>{{ customer.created_at|date:"M d, Y" }}</small>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'create_order' customer.id %}" class="btn btn-success btn-sm" title="Add Order">
+                                                    <i class="fas fa-plus"></i> Order
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+    .card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    a {
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+{% endblock %}

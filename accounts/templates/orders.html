@@ -1,0 +1,276 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block title %}<title>Orders - CMS</title>{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-2">
+                <i class="fas fa-shopping-cart"></i> Orders Management
+            </h1>
+            <p class="text-muted">Last Updated: <strong>{% now "M d, Y - h:i A" %}</strong></p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'customer' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus-circle me-2"></i> Create Order
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <h6 class="mb-0"><i class="fas fa-filter"></i> Filter Orders</h6>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    {{ order_filter.form.customer_name.label_tag }}
+                    {{ order_filter.form.customer_name }}
+                </div>
+                <div class="col-md-4">
+                    {{ order_filter.form.product.label_tag }}
+                    {{ order_filter.form.product }}
+                </div>
+                <div class="col-md-4">
+                    {{ order_filter.form.status.label_tag }}
+                    {{ order_filter.form.status }}
+                </div>
+                <div class="col-md-6 d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-2"></i> Apply Filters
+                    </button>
+                </div>
+                <div class="col-md-6 d-grid">
+                    <a href="{% url 'orders' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-redo me-2"></i> Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-boxes fa-3x text-primary mb-3"></i>
+                    <h6 class="card-title">Total Orders</h6>
+                    <h3 class="text-primary mb-0">{{ total_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-hourglass-half fa-3x text-warning mb-3"></i>
+                    <h6 class="card-title">Pending</h6>
+                    <h3 class="text-warning mb-0">{{ pending_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h6 class="card-title">Completed</h6>
+                    <h3 class="text-success mb-0">{{ completed_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                    <h6 class="card-title">Cancelled</h6>
+                    <h3 class="text-danger mb-0">{{ cancelled_orders }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-list"></i> All Orders
+            </h5>
+            <small class="text-muted">Showing {{ orders|length }} records</small>
+        </div>
+        <div class="card-body">
+            {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Order Date</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>
+                                    {% if order.customer_name %}
+                                        <i class="fas fa-user me-1"></i>{{ order.customer_name.name }}
+                                    {% else %}
+                                        <span class="text-muted">Unknown Customer</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if order.product %}
+                                        <i class="fas fa-box me-1"></i>{{ order.product.name }}
+                                    {% else %}
+                                        <span class="text-muted">Unavailable</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-secondary">{{ order.quantity }}</span></td>
+                                <td>
+                                    {% if order.product %}
+                                        ${{ order.product.price }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td><small>{{ order.order_date|date:"M d, Y - h:i A" }}</small></td>
+                                <td>
+                                    {% if order.status == "Completed" %}
+                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>{{ order.status }}</span>
+                                    {% elif order.status == "Pending" %}
+                                        <span class="badge bg-warning text-dark"><i class="fas fa-hourglass-half me-1"></i>{{ order.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>{{ order.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group" aria-label="Actions">
+                                        <a href="{% url 'order_details' order.id %}" class="btn btn-sm btn-outline-secondary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'update_order' order.id %}" class="btn btn-sm btn-outline-info" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_order' order.id %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h5>No Orders Found</h5>
+                    <p class="mb-0">Create your first order to begin tracking sales.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if orders %}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    {% widthratio pending_orders total_orders 100 as pending_percent %}
+                    {% widthratio completed_orders total_orders 100 as completed_percent %}
+                    {% widthratio cancelled_orders total_orders 100 as cancelled_percent %}
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Pending</span>
+                            <span>{{ pending_percent }}%</span>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ pending_percent }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Completed</span>
+                            <span>{{ completed_percent }}%</span>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ completed_percent }}%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Cancelled</span>
+                            <span>{{ cancelled_percent }}%</span>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ cancelled_percent }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <strong>Orders Processed:</strong>
+                        <p class="mb-0">{{ total_orders }}</p>
+                    </div>
+                    <div class="mb-4">
+                        <strong>Pending Orders:</strong>
+                        <p class="mb-0">{{ pending_orders }}</p>
+                    </div>
+                    <div>
+                        <strong>Success Rate:</strong>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ completed_percent }}%;">
+                                {{ completed_percent }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        transition: box-shadow 0.3s ease-in-out;
+    }
+    .card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .card-header {
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+    .btn-group .btn {
+        min-width: 38px;
+    }
+</style>
+
+{% endblock %}

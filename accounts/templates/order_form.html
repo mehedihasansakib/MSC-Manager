@@ -1,0 +1,124 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        <title>Edit Order - CMS</title>
+    {% else %}
+        <title>Create Order for {{ customer.name }} - CMS</title>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-2">
+                {% if form.instance.pk %}
+                    <i class="fas fa-edit"></i> Edit Order
+                {% else %}
+                    <i class="fas fa-plus-circle"></i> Create New Order
+                {% endif %}
+            </h1>
+            {% if customer %}
+                <p class="text-muted">Creating order for: <strong>{{ customer.name }}</strong></p>
+            {% else %}
+                <p class="text-muted">Use this form to add a new order or update an existing one.</p>
+            {% endif %}
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if customer %}
+                <a href="{% url 'customer_details' customer.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Customer
+                </a>
+            {% else %}
+                <a href="{% url 'orders' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Orders
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-6 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Order Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            {% if customer and field.name == 'customer_name' %}
+                                <!-- Skip customer field when customer is already specified -->
+                                <input type="hidden" name="{{ field.html_name }}" value="{{ field.value }}">
+                            {% else %}
+                                <div class="mb-3">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="form-text">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            {% if customer %}
+                                <a href="{% url 'customer_details' customer.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i> Cancel
+                                </a>
+                            {% else %}
+                                <a href="{% url 'orders' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i> Cancel
+                                </a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}
+                                    <i class="fas fa-save me-2"></i> Save Changes
+                                {% else %}
+                                    <i class="fas fa-check me-2"></i> Create Order
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+    }
+    .card-header {
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .form-control, .form-select, textarea {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border-radius: 0.45rem;
+        border: 1px solid #ced4da;
+        box-shadow: none;
+    }
+    .form-select {
+        background-position: right 0.75rem center;
+    }
+    .text-danger {
+        font-size: 0.85rem;
+    }
+</style>
+
+{% endblock %}

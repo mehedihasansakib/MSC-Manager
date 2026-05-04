@@ -1,0 +1,303 @@
+{% extends 'main.html' %}
+
+{% load static %}
+
+{% block title %}<title>{{ customer.name }} - Customer Details</title>{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <!-- Header Section -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-2">
+                <i class="fas fa-user-circle"></i> {{ customer.name }}
+            </h1>
+            <p class="text-muted">Customer ID: #{{ customer.id }} | Joined: {{ customer.created_at|date:"F d, Y" }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'customer' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to Customers
+            </a>
+        </div>
+    </div>
+
+    <!-- Customer Statistics Cards -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-shopping-cart fa-3x text-primary mb-3"></i>
+                    <h6 class="card-title">Total Orders</h6>
+                    <h3 class="text-primary mb-0">{{ total_orders }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-hourglass-half fa-3x text-warning mb-3"></i>
+                    <h6 class="card-title">Pending</h6>
+                    <h3 class="text-warning mb-0">{{ pending_orders }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h6 class="card-title">Completed</h6>
+                    <h3 class="text-success mb-0">{{ completed_orders }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                    <h6 class="card-title">Cancelled</h6>
+                    <h3 class="text-danger mb-0">{{ cancelled_orders }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Customer Information -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-id-card"></i> Customer Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">Personal Details</h6>
+                        <p class="mb-2">
+                            <strong>Name:</strong> {{ customer.name }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Customer ID:</strong> #{{ customer.id }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Joined:</strong> {{ customer.created_at|date:"F d, Y - h:i A" }}
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">Contact Information</h6>
+                        <p class="mb-2">
+                            <strong>Email:</strong><br>
+                            <a href="mailto:{{ customer.email }}" class="text-decoration-none">
+                                <i class="fas fa-envelope me-1"></i>{{ customer.email }}
+                            </a>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Phone:</strong><br>
+                            <a href="tel:{{ customer.phone }}" class="text-decoration-none">
+                                <i class="fas fa-phone me-1"></i>{{ customer.phone }}
+                            </a>
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-top">
+                        <h6 class="text-muted mb-2">Quick Actions</h6>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="sendEmail()">
+                                <i class="fas fa-envelope me-1"></i> Send Email
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="callCustomer()">
+                                <i class="fas fa-phone me-1"></i> Call Customer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order History -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Order History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Product</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Order Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td>
+                                            <strong>#{{ order.id }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if order.product %}
+                                                <i class="fas fa-box me-1"></i>{{ order.product.name }}
+                                                <br><small class="text-muted">{{ order.product.category }}</small>
+                                            {% else %}
+                                                <span class="text-muted">Product Unavailable</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ order.quantity }}</span>
+                                        </td>
+                                        <td>
+                                            {% if order.product %}
+                                                <strong>${{ order.product.price }}</strong>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small>{{ order.order_date|date:"M d, Y" }}</small>
+                                            <br><small class="text-muted">{{ order.order_date|date:"h:i A" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if order.status == "Completed" %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i>{{ order.status }}
+                                                </span>
+                                            {% elif order.status == "Pending" %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-hourglass-half me-1"></i>{{ order.status }}
+                                                </span>
+                                            {% elif order.status == "Cancelled" %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle me-1"></i>{{ order.status }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'order_details' order.id %}" class="btn btn-sm btn-outline-primary" title="View Order">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Order Summary -->
+                        <div class="mt-4 pt-3 border-top">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <h6 class="text-muted">Total Spent</h6>
+                                    <h4 class="text-success">
+                                        ${{ total_spent|floatformat:2 }}
+                                    </h4>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="text-muted">Avg Order Value</h6>
+                                    <h4 class="text-info">
+                                        {% if total_orders %}
+                                            ${{ avg_order_value|floatformat:2 }}
+                                        {% else %}
+                                            $0.00
+                                        {% endif %}
+                                    </h4>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="text-muted">Last Order</h6>
+                                    <h4 class="text-primary">
+                                        {% if orders %}
+                                            {{ orders.0.order_date|date:"M d" }}
+                                        {% else %}
+                                            Never
+                                        {% endif %}
+                                    </h4>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="text-muted">Success Rate</h6>
+                                    <h4 class="text-warning">
+                                        {% if total_orders %}
+                                            {% widthratio completed_orders total_orders 100 %}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center" role="alert">
+                            <i class="fas fa-info-circle fa-2x mb-3"></i>
+                            <h5>No Orders Yet</h5>
+                            <p class="mb-0">This customer hasn't placed any orders yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+    .card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.6rem;
+    }
+
+    a {
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<script>
+    function sendEmail() {
+        const email = "{{ customer.email }}";
+        window.location.href = `mailto:${email}`;
+    }
+
+    function callCustomer() {
+        const phone = "{{ customer.phone }}";
+        window.location.href = `tel:${phone}`;
+    }
+</script>
+
+{% endblock %}

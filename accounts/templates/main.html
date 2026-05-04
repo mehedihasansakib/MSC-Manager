@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block title %}<title>CMS</title>{% endblock %}
+    <style>
+        html, body {
+            height: 100%;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex: 1;
+        }
+        footer {
+            background-color: #212529;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+   <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-cube"></i> CMS Manager
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home/">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a> 
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/customer/">
+                            <i class="fas fa-users"></i> Customers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/orders/">
+                            <i class="fas fa-shopping-cart"></i> Orders
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/product/">
+                            <i class="fas fa-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about/">
+                            <i class="fas fa-info-circle"></i> About
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user me-1"></i>{{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus me-1"></i>Register
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<!-- Professional Footer -->
+<footer class="mt-5 pt-5 pb-3">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <!-- Company Info -->
+            <div class="col-md-3 mb-4">
+                <h5 class="mb-3">
+                    <i class="fas fa-cube"></i> CMS Manager
+                </h5>
+                <p class="text-muted small">
+                    A comprehensive Content Management System for managing products, customers, and orders efficiently.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="text-muted me-2"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-muted me-2"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-muted me-2"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="text-muted"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-md-3 mb-4">
+                <h5 class="mb-3">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="/" class="text-muted text-decoration-none">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="/product/" class="text-muted text-decoration-none">
+                            <i class="fas fa-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="/customer/" class="text-muted text-decoration-none">
+                            <i class="fas fa-users"></i> Customers
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="/orders/" class="text-muted text-decoration-none">
+                            <i class="fas fa-shopping-cart"></i> Orders
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Support -->
+            <div class="col-md-3 mb-4">
+                <h5 class="mb-3">Support</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="#" class="text-muted text-decoration-none">
+                            <i class="fas fa-question-circle"></i> Help Center
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="#" class="text-muted text-decoration-none">
+                            <i class="fas fa-envelope"></i> Contact Us
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="#" class="text-muted text-decoration-none">
+                            <i class="fas fa-file-alt"></i> Documentation
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="#" class="text-muted text-decoration-none">
+                            <i class="fas fa-bug"></i> Report Bug
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="col-md-3 mb-4">
+                <h5 class="mb-3">Contact</h5>
+                <div class="mb-2">
+                    <small class="text-muted d-block">
+                        <i class="fas fa-map-marker-alt"></i> Address
+                    </small>
+                    <small class="text-muted">123 Business St, Suite 100, City, Country</small>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted d-block">
+                        <i class="fas fa-phone"></i> Phone
+                    </small>
+                    <small class="text-muted">+1 (555) 123-4567</small>
+                </div>
+                <div>
+                    <small class="text-muted d-block">
+                        <i class="fas fa-envelope"></i> Email
+                    </small>
+                    <small class="text-muted">info@cmsmanager.com</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <hr class="bg-secondary opacity-25">
+
+        <!-- Bottom Section -->
+        <div class="row">
+            <div class="col-md-6">
+                <small class="text-muted">
+                    &copy; 2026 CMS Manager. All rights reserved.
+                </small>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <small class="text-muted">
+                    <a href="#" class="text-muted text-decoration-none">Privacy Policy</a> | 
+                    <a href="#" class="text-muted text-decoration-none">Terms of Service</a> | 
+                    <a href="#" class="text-muted text-decoration-none">Cookie Policy</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

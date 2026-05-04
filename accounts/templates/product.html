@@ -1,0 +1,131 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="mb-4">
+                <i class="fas fa-box"></i> Products Catalog
+            </h1>
+            <p class="text-muted">Total Products: <strong>{{ products.count }}</strong></p>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row">
+        {% if products %}
+            {% for product in products %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm hover-shadow">
+                        <!-- Product Header -->
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">{{ product.name }}</h5>
+                        </div>
+
+                        <!-- Product Body -->
+                        <div class="card-body">
+                            <!-- Category Badge -->
+                            <div class="mb-3">
+                                <span class="badge bg-info">{{ product.category }}</span>
+                            </div>
+
+                            <!-- Product Details -->
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Price:</strong></td>
+                                        <td class="text-success"><strong>${{ product.price }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Stock:</strong></td>
+                                        <td>
+                                            {% if product.stock > 0 %}
+                                                <span class="badge bg-success">{{ product.stock }} Available</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Out of Stock</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Added:</strong></td>
+                                        <td>{{ product.created_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Tags Section -->
+                            {% if product.tag.all %}
+                                <div class="mb-3">
+                                    <strong>Tags:</strong>
+                                    <div class="mt-2">
+                                        {% for tag in product.tag.all %}
+                                            <span class="badge bg-secondary me-1 mb-1">{{ tag.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-muted small">No tags assigned</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Product Footer -->
+                        <div class="card-footer bg-light">
+                            {% if product.stock > 0 %}
+                                <button class="btn btn-primary btn-sm w-100" onclick="addToCart({{ product.id }}, '{{ product.name }}', {{ product.price }})">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </button>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm w-100" disabled>
+                                    <i class="fas fa-ban"></i> Unavailable
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="col-md-12">
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>No products available at the moment.</strong>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .hover-shadow {
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+    .hover-shadow:hover {
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+        transform: translateY(-2px);
+        transition: all 0.3s ease-in-out;
+    }
+
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .table-sm td {
+        padding: 0.4rem;
+        border: none;
+    }
+</style>
+
+<script>
+    function addToCart(productId, productName, price) {
+        alert(`Added "${productName}" to cart!\nPrice: $${price}`);
+        // TODO: Implement actual cart functionality
+    }
+</script>
+{% endblock %}
